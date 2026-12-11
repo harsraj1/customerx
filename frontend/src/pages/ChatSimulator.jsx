@@ -108,7 +108,7 @@ export default function ChatSimulator() {
     return (
       <div className="card text-center py-12">
         <ErrorAlert message={error} onRetry={fetchConversation} />
-        <Link to="/" className="btn-secondary mt-4 inline-flex">Back to Dashboard</Link>
+        <Link to="/" className="btn btn-secondary mt-4 inline-flex">Back to Dashboard</Link>
       </div>
     );
   }
@@ -121,35 +121,35 @@ export default function ChatSimulator() {
   const statusColor = getStatusColor(conversation.status);
 
   return (
-    <div className="h-[calc(100vh-200px)] min-h-[500px] flex flex-col">
+    <div className="page-chat h-[calc(100vh-200px)] min-h-[500px] flex flex-col">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4 pb-4 border-b border-dark-700">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4 pb-4 border-b border-slate-200">
         <div className="flex items-center space-x-3">
-          <Link to="/" className="btn-ghost p-2" aria-label="Back to dashboard">
+          <Link to="/" className="btn btn-ghost p-2" aria-label="Back to dashboard">
             <ChevronLeft className="w-5 h-5" />
           </Link>
           <div>
-            <h1 className="text-xl font-bold text-white">{conversation.scenario?.name || 'Simulation'}</h1>
-            <p className="text-dark-400 text-sm">{conversation.scenario?.company} · {conversation.scenario?.product}</p>
+            <h1 className="text-xl font-bold text-slate-900">{conversation.scenario?.name || 'Simulation'}</h1>
+            <p className="text-slate-500 text-sm">{conversation.scenario?.company} · {conversation.scenario?.product}</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className={getPersonaColor(conversation.scenario?.persona)}>
+          <span className={`badge ${getPersonaColor(conversation.scenario?.persona)}`}>
             {getPersonaLabel(conversation.scenario?.persona)}
           </span>
           <span className={`badge ${statusColor}`}>{statusLabel}</span>
-          <span className="badge-primary">Turn {conversation.turn_count}</span>
+          <span className="badge badge-primary">Turn {conversation.turn_count}</span>
         </div>
       </div>
 
       {/* Objective */}
       {conversation.scenario?.objective && (
-        <div className="mb-4 p-3 bg-primary-900/30 border border-primary-800 rounded-lg">
+        <div className="mb-4 p-3 bg-primary-50 border border-primary-100 rounded-lg">
           <div className="flex items-center space-x-2 text-sm">
-            <Target className="w-4 h-4 text-primary-400" />
-            <span className="text-primary-300 font-medium">Objective:</span>
-            <span className="text-white">{conversation.scenario.objective}</span>
+            <Target className="w-4 h-4 text-primary-600" />
+            <span className="text-primary-700 font-medium">Objective:</span>
+            <span className="text-slate-900">{conversation.scenario.objective}</span>
           </div>
         </div>
       )}
@@ -172,70 +172,70 @@ export default function ChatSimulator() {
 
       {/* Input Area */}
       {conversation.status === 'active' ? (
-        <form onSubmit={handleSend} className="border-t border-dark-700 pt-4">
+        <form onSubmit={handleSend} className="border-t border-slate-200 pt-4">
           <div className="flex items-end gap-3">
-            <div className="flex-1 relative">
+            <div className="flex-1 min-w-0">
               <textarea
                 ref={textareaRef}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyDown={handleMessageKeyDown}
                 placeholder="Type your response as the support agent..."
-                className="textarea pr-12 min-h-[50px] max-h-[150px]"
+                className="textarea"
                 rows={1}
                 disabled={sending}
                 aria-label="Support agent message"
               />
-              <button
-                type="submit"
-                disabled={!message.trim() || sending}
-                className="absolute right-3 bottom-3 btn-primary p-2 disabled:opacity-50"
-                aria-label="Send message"
-              >
-                <Send className="w-5 h-5" />
-              </button>
             </div>
+            <button
+              type="submit"
+              disabled={!message.trim() || sending}
+              className="btn btn-primary chat-send-button"
+              aria-label="Send message"
+            >
+              <Send className="w-5 h-5" />
+            </button>
             <button
               type="button"
               onClick={() => setShowEndConfirm(true)}
-              className="btn-danger flex-shrink-0"
+              className="btn btn-danger chat-end-button flex-shrink-0"
               disabled={sending}
             >
               <Flag className="w-5 h-5 mr-1" />
               End
             </button>
           </div>
-          <p className="text-dark-500 text-xs mt-2 text-center">Press Enter to send, Shift+Enter for new line</p>
+          <p className="text-slate-500 text-xs mt-2 text-center">Press Enter to send, Shift+Enter for new line</p>
         </form>
       ) : conversation.status === 'completed' ? (
-        <div className="border-t border-dark-700 pt-4 text-center">
-          <div className="flex items-center justify-center space-x-2 text-green-400 mb-3">
+        <div className="border-t border-slate-200 pt-4 text-center">
+          <div className="flex items-center justify-center space-x-2 text-success-600 mb-3">
             <AlertCircle className="w-5 h-5" />
             <span className="font-medium">Objective Achieved!</span>
           </div>
-          <p className="text-dark-400 mb-4">The customer's objective has been met. You can generate an evaluation report.</p>
+          <p className="text-slate-500 mb-4">The customer's objective has been met. You can generate an evaluation report.</p>
           <button
             onClick={handleEvaluate}
             disabled={evaluating}
-            className="btn-primary flex items-center space-x-2 mx-auto"
+            className="btn btn-primary flex items-center space-x-2 mx-auto"
           >
             {evaluating ? <LoadingSpinner size="sm" /> : <RotateCcw className="w-5 h-5" />}
             <span>{evaluating ? 'Generating...' : 'Generate Evaluation Report'}</span>
           </button>
         </div>
       ) : (
-        <div className="border-t border-dark-700 pt-4 text-center">
-          <p className="text-dark-400 mb-4">This simulation has ended.</p>
+        <div className="border-t border-slate-200 pt-4 text-center">
+          <p className="text-slate-500 mb-4">This simulation has ended.</p>
           <div className="flex justify-center gap-3">
             <button
               onClick={handleEvaluate}
               disabled={evaluating}
-              className="btn-primary flex items-center space-x-2"
+              className="btn btn-primary flex items-center space-x-2"
             >
               {evaluating ? <LoadingSpinner size="sm" /> : <RotateCcw className="w-5 h-5" />}
               <span>{evaluating ? 'Generating...' : 'Generate Evaluation Report'}</span>
             </button>
-            <Link to="/history" className="btn-secondary">View History</Link>
+            <Link to="/history" className="btn btn-secondary">View History</Link>
           </div>
         </div>
       )}
@@ -244,11 +244,11 @@ export default function ChatSimulator() {
       {showEndConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="end-confirm-title">
           <div className="card max-w-md w-full">
-            <h3 id="end-confirm-title" className="text-lg font-semibold text-white mb-2">End Simulation?</h3>
-            <p className="text-dark-400 mb-6">This will end the conversation. You can still generate an evaluation report afterwards.</p>
+            <h3 id="end-confirm-title" className="text-lg font-semibold text-slate-900 mb-2">End Simulation?</h3>
+            <p className="text-slate-500 mb-6">This will end the conversation. You can still generate an evaluation report afterwards.</p>
             <div className="flex justify-end gap-3">
-              <button onClick={() => setShowEndConfirm(false)} className="btn-secondary">Cancel</button>
-              <button onClick={handleEnd} className="btn-danger">End Simulation</button>
+              <button onClick={() => setShowEndConfirm(false)} className="btn btn-secondary">Cancel</button>
+              <button onClick={handleEnd} className="btn btn-danger">End Simulation</button>
             </div>
           </div>
         </div>

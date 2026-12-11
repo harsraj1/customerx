@@ -1,15 +1,15 @@
-import { AlertCircle, X, RefreshCw } from 'lucide-react';
+import { AlertCircle, X, RefreshCw, CheckCircle, AlertTriangle, Info } from 'lucide-react';
 
 export function ErrorAlert({ message, onRetry, onDismiss, dismissible = true }) {
   return (
-    <div className="flex items-start space-x-3 p-4 bg-red-900/30 border border-red-800 rounded-lg" role="alert">
-      <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
-      <div className="flex-1">
-        <p className="text-red-300 text-sm">{message}</p>
+    <div className="error-alert" role="alert">
+      <AlertCircle className="error-alert-icon" />
+      <div className="error-alert-content">
+        <p className="error-alert-message">{message}</p>
         {onRetry && (
           <button
             onClick={onRetry}
-            className="mt-2 text-sm text-red-400 hover:text-red-300 flex items-center space-x-1 underline"
+            className="error-alert-retry"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Try again</span>
@@ -19,7 +19,7 @@ export function ErrorAlert({ message, onRetry, onDismiss, dismissible = true }) 
       {dismissible && onDismiss && (
         <button
           onClick={onDismiss}
-          className="text-red-400 hover:text-red-300 p-1 flex-shrink-0"
+          className="error-alert-dismiss"
           aria-label="Dismiss error"
         >
           <X className="w-5 h-5" />
@@ -38,10 +38,10 @@ export function Toast({ message, type = 'error', onClose, duration = 5000 }) {
   };
 
   const colors = {
-    error: 'bg-red-900/50 border-red-800 text-red-300',
-    success: 'bg-green-900/50 border-green-800 text-green-300',
-    warning: 'bg-yellow-900/50 border-yellow-800 text-yellow-300',
-    info: 'bg-blue-900/50 border-blue-800 text-blue-300'
+    error: 'bg-danger-50 border-danger-100 text-danger-700',
+    success: 'bg-success-50 border-success-100 text-success-700',
+    warning: 'bg-warning-50 border-warning-100 text-warning-700',
+    info: 'bg-primary-50 border-primary-100 text-primary-700'
   };
 
   const Icon = icons[type] || AlertCircle;
@@ -56,6 +56,3 @@ export function Toast({ message, type = 'error', onClose, duration = 5000 }) {
     </div>
   );
 }
-
-// Need to import the missing icons
-import { CheckCircle, AlertTriangle, Info } from 'lucide-react';

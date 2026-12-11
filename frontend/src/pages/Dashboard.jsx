@@ -1,90 +1,113 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useScenarios } from '../hooks/useScenarios.js';
 import { useConversations } from '../hooks/useConversations.js';
 import { ScenarioGrid } from '../components/ScenarioCard.jsx';
-import { MessageSquare, Users, History, TrendingUp, Plus, ChevronRight, Clock, CheckCircle, Star } from 'lucide-react';
-import { formatRelativeTime, getStatusLabel, getStatusColor } from '../utils/formatters.js';
+import { MessageSquare, Users, History, Plus, ChevronRight, Clock, CheckCircle, Star, Target } from 'lucide-react';
+import { formatRelativeTime, getStatusLabel, getStatusColor, getPersonaLabel, getPersonaColor, getDifficultyLabel, getDifficultyColor, truncate } from '../utils/formatters.js';
 import { LoadingSpinner, Skeleton } from '../components/LoadingSpinner.jsx';
 import { ErrorAlert } from '../components/ErrorAlert.jsx';
 
 export default function Dashboard() {
   const { scenarios, loading: scenariosLoading, error: scenariosError } = useScenarios();
-  const { conversations, loading: conversationsLoading, error: conversationsError, fetchConversations } = useConversations();
+  const {
+    conversations,
+    loading: conversationsLoading,
+    error: conversationsError,
+    pagination: conversationPagination,
+    stats: conversationStats,
+    fetchConversations
+  } = useConversations();
+
+  useEffect(() => {
+    fetchConversations({ page: 1, limit: 50 });
+  }, [fetchConversations]);
 
   const recentConversations = conversations.slice(0, 5);
-  const totalSimulations = conversations.length;
-  const completedSimulations = conversations.filter(c => c.status === 'completed').length;
-  const activeSimulations = conversations.filter(c => c.status === 'active').length;
+  const totalSimulations = conversationPagination.total;
+  const completedSimulations = conversationStats.completed;
+  const activeSimulations = conversationStats.active;
 
   return (
-    <div className="page-dashboard space-y-8">
+    <div className="page-dashboard">
       {/* Header */}
       <div className="page-heading">
-        <div>
-          <p className="eyebrow">Overview</p>
+        <div className="page-heading-content">
+          <p className="eyebrow">OVERVIEW</p>
           <h1>Dashboard</h1>
           <p className="heading-copy">Welcome back. Here's what's happening with your simulations.</p>
         </div>
-        <Link to="/simulate/new" className="btn-primary flex items-center space-x-2">
-          <Plus className="w-5 h-5" />
-          <span>New Simulation</span>
-        </Link>
+        <div className="page-heading-actions">
+          <Link to="/simulate/new" className="btn btn-primary flex items-center space-x-2">
+            <Plus className="w-5 h-5" />
+            <span>New Simulation</span>
+          </Link>
+        </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Simulations"
-          value={totalSimulations}
-          icon={MessageSquare}
-          color="text-primary-400"
-          bg="bg-primary-900/30"
-        />
-        <StatCard
-          title="Completed"
-          value={completedSimulations}
-          icon={CheckCircle}
-          color="text-green-400"
-          bg="bg-green-900/30"
-        />
-        <StatCard
-          title="In Progress"
-          value={activeSimulations}
-          icon={Clock}
-          color="text-yellow-400"
-          bg="bg-yellow-900/30"
-        />
-        <StatCard
-          title="Scenarios"
-          value={scenarios.length}
-          icon={Users}
-          color="text-purple-400"
-          bg="bg-purple-900/30"
-        />
+      <div className="stats-grid">
+        <div className="card stat-card">
+          <div className="stat-card-content">
+            <p className="stat-card-label">Total Simulations</p>
+            <p className="stat-card-value">{totalSimulations}</p>
+          </div>
+          <div className="stat-card-icon primary">
+            <MessageSquare className="w-6 h-6" />
+          </div>
+        </div>
+        <div className="card stat-card">
+          <div className="stat-card-content">
+            <p className="stat-card-label">Completed</p>
+            <p className="stat-card-value">{completedSimulations}</p>
+          </div>
+          <div className="stat-card-icon success">
+            <CheckCircle className="w-6 h-6" />
+          </div>
+        </div>
+        <div className="card stat-card">
+          <div className="stat-card-content">
+            <p className="stat-card-label">In Progress</p>
+            <p className="stat-card-value">{activeSimulations}</p>
+          </div>
+          <div className="stat-card-icon warning">
+            <Clock className="w-6 h-6" />
+          </div>
+        </div>
+        <div className="card stat-card">
+          <div className="stat-card-content">
+            <p className="stat-card-label">Scenarios</p>
+            <p className="stat-card-value">{scenarios.length}</p>
+          </div>
+          <div className="stat-card-icon purple">
+            <Users className="w-6 h-6" />
+          </div>
+        </div>
       </div>
 
-      {/* Quick Actions & Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Dashboard Content Grid */}
+      <div className="dashboard-grid">
         {/* Quick Start Scenarios */}
-        <div className="lg:col-span-2">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-white">Quick Start</h2>
-            <Link to="/scenarios" className="text-sm text-primary-400 hover:text-primary-300 flex items-center space-x-1">
+        <div className="dashboard-main">
+          <div className="section-header">
+            <h2 className="section-title">Quick Start</h2>
+            <Link to="/scenarios" className="section-link">
               <span>View all</span>
               <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
           {scenariosLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="scenario-grid">
               {[1, 2, 3].map(i => (
-                <div key={i} className="card animate-pulse">
-                  <Skeleton className="h-10 w-3/4 mb-4" />
-                  <Skeleton className="h-4 w-full mb-2" />
-                  <Skeleton className="h-4 w-2/3 mb-4" />
-                  <div className="flex gap-2">
-                    <Skeleton className="h-6 w-20 rounded" />
-                    <Skeleton className="h-6 w-24 rounded" />
+                <div key={i} className="card scenario-card animate-pulse">
+                  <div className="h-10 w-3/4 mb-4 skeleton" />
+                  <div className="h-4 w-full mb-2 skeleton" />
+                  <div className="h-4 w-2/3 mb-4 skeleton" />
+                  <div className="flex gap-2 mb-4">
+                    <div className="h-6 w-20 rounded skeleton" />
+                    <div className="h-6 w-24 rounded skeleton" />
                   </div>
+                  <div className="h-8 w-full skeleton" style={{marginTop: 'auto'}} />
                 </div>
               ))}
             </div>
@@ -96,33 +119,40 @@ export default function Dashboard() {
         </div>
 
         {/* Recent Simulations */}
-        <div>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-white">Recent Simulations</h2>
-            <Link to="/history" className="text-sm text-primary-400 hover:text-primary-300 flex items-center space-x-1">
+        <div className="dashboard-sidebar">
+          <div className="section-header">
+            <h2 className="section-title">Recent Simulations</h2>
+            <Link to="/history" className="section-link">
               <span>View all</span>
               <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
           {conversationsLoading ? (
-            <div className="space-y-3">
+            <div className="recent-list">
               {[1, 2, 3].map(i => (
-                <div key={i} className="card animate-pulse">
-                  <Skeleton className="h-6 w-3/4 mb-2" />
-                  <Skeleton className="h-4 w-1/2" />
+                <div key={i} className="card animate-pulse" style={{padding: '1rem 1.25rem'}}>
+                  <div className="h-6 w-3/4 mb-2 skeleton" />
+                  <div className="h-4 w-1/2 skeleton" />
                 </div>
               ))}
             </div>
           ) : conversationsError ? (
-            <ErrorAlert message={conversationsError} onRetry={fetchConversations} />
+            <ErrorAlert
+              message={conversationsError}
+              onRetry={() => fetchConversations({ page: 1, limit: 50 })}
+            />
           ) : recentConversations.length === 0 ? (
-            <div className="card text-center py-8">
-              <MessageSquare className="w-12 h-12 mx-auto mb-4 text-dark-600" />
-              <p className="text-dark-400">No simulations yet</p>
-              <p className="text-dark-500 text-sm mt-1">Start your first simulation to see it here</p>
+            <div className="card empty-state">
+              <MessageSquare className="empty-state-icon" />
+              <h3 className="empty-state-title">No simulations yet</h3>
+              <p className="empty-state-text">Start your first simulation to see it here</p>
+              <Link to="/simulate/new" className="btn btn-primary">
+                <MessageSquare className="w-5 h-5" />
+                <span>Create Simulation</span>
+              </Link>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="recent-list">
               {recentConversations.map((conv) => (
                 <ConversationRow key={conv.id} conversation={conv} />
               ))}
@@ -134,49 +164,43 @@ export default function Dashboard() {
   );
 }
 
-function StatCard({ title, value, icon: Icon, color, bg }) {
-  return (
-    <div className="card">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-dark-400 text-sm">{title}</p>
-          <p className="text-3xl font-bold text-white mt-1">{value}</p>
-        </div>
-        <div className={`p-3 rounded-xl ${bg}`}>
-          <Icon className={`w-6 h-6 ${color}`} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function ConversationRow({ conversation }) {
   const scenarioName = conversation.scenario_name || 'Unknown Scenario';
   const time = formatRelativeTime(conversation.created_at);
   const statusLabel = getStatusLabel(conversation.status);
-  const statusColor = getStatusColor(conversation.status);
+  const personaLabel = getPersonaLabel(conversation.persona);
+  const difficultyLabel = getDifficultyLabel(conversation.difficulty);
+  const isActive = conversation.status === 'active';
 
   return (
-    <Link to={`/report/${conversation.id}`} className="card hover:border-dark-600 transition-colors block">
-      <div className="flex items-center justify-between">
-        <div className="flex-1 min-w-0">
-          <p className="font-medium text-white truncate">{scenarioName}</p>
-          <div className="flex items-center space-x-2 mt-1 text-sm text-dark-400">
-            <span className={`${statusColor}`}>{statusLabel}</span>
-            <span>·</span>
-            <span>{time}</span>
-            {conversation.overall_score !== null && (
-              <>
-                <span>·</span>
-                <span className="text-primary-400 flex items-center space-x-1">
-                  <Star className="w-3 h-3" />
-                  <span>{conversation.overall_score}</span>
-                </span>
-              </>
-            )}
-          </div>
+    <Link
+      to={isActive ? `/simulate/${conversation.id}` : `/report/${conversation.id}`}
+      className="recent-item"
+      aria-label={`${isActive ? 'Continue' : 'View'} ${scenarioName}`}
+    >
+      <div className="recent-item-content">
+        <h3 className="recent-item-title">{scenarioName}</h3>
+        <div className="recent-item-meta">
+          <span>{time}</span>
+          <span className="recent-item-meta-separator">·</span>
+          <span className={`badge ${getPersonaColor(conversation.persona)}`}>{personaLabel}</span>
+          <span className="recent-item-meta-separator">·</span>
+          <span className={`badge ${getDifficultyColor(conversation.difficulty)}`}>{difficultyLabel}</span>
+          {conversation.overall_score !== null && (
+            <span className="recent-item-score">
+              <Star className="w-4 h-4" />
+              <span>{conversation.overall_score}</span>
+            </span>
+          )}
         </div>
-        <ChevronRight className="w-5 h-5 text-dark-500 flex-shrink-0" />
+      </div>
+      <div className="recent-item-actions">
+        <span className={`recent-item-status ${isActive ? 'recent-item-status-active' : ''}`}>
+          {isActive ? 'Continue' : statusLabel}
+        </span>
+        <span className="recent-item-chevron">
+          <ChevronRight className="w-5 h-5" />
+        </span>
       </div>
     </Link>
   );

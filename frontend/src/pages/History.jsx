@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useConversations } from '../hooks/useConversations.js';
-import { LoadingSpinner, Skeleton } from '../components/LoadingSpinner.jsx';
+import { Skeleton } from '../components/LoadingSpinner.jsx';
 import { ErrorAlert } from '../components/ErrorAlert.jsx';
-import { formatRelativeTime, formatDate, getPersonaLabel, getPersonaColor, getDifficultyLabel, getDifficultyColor, getStatusLabel, getStatusColor } from '../utils/formatters.js';
-import { ChevronLeft, MessageSquare, Target, User, Zap, Star, Filter, X, ChevronRight } from 'lucide-react';
+import { formatRelativeTime, getPersonaLabel, getPersonaColor, getDifficultyLabel, getDifficultyColor, getStatusLabel, getStatusColor } from '../utils/formatters.js';
+import { ChevronLeft, MessageSquare, Star, Filter, X, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const STATUS_FILTERS = [
@@ -42,78 +42,79 @@ export default function History() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="page-history">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-white">Simulation History</h1>
-          <p className="text-dark-400 mt-1">View and manage your past simulations</p>
+      <div className="page-heading">
+        <div className="page-heading-content">
+          <h1>Simulation History</h1>
+          <p className="heading-copy">View and manage your past simulations</p>
         </div>
-        <Link to="/simulate/new" className="btn-primary flex items-center space-x-2">
-          <MessageSquare className="w-5 h-5" />
-          <span>New Simulation</span>
-        </Link>
+        <div className="page-heading-actions">
+          <Link to="/simulate/new" className="btn btn-primary flex items-center space-x-2">
+            <MessageSquare className="w-5 h-5" />
+            <span>New Simulation</span>
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}
-      <div className="card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center space-x-3">
-          <Filter className="w-5 h-5 text-dark-400" />
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              handleFetch(1);
-            }}
-            className="input py-2 px-3 bg-dark-800 border-dark-600 text-white max-w-xs"
-          >
-            {STATUS_FILTERS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
-          </select>
-          {statusFilter && (
-            <button
-              onClick={() => {
-                setStatusFilter('');
-                handleFetch(1);
+      <div className="card mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center space-x-3">
+            <Filter className="w-5 h-5 text-slate-400" />
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
               }}
-              className="btn-ghost text-sm"
+              className="input py-2 px-3 max-w-xs"
             >
-              <X className="w-4 h-4 mr-1" />
-              Clear
-            </button>
-          )}
-        </div>
+              {STATUS_FILTERS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
+            </select>
+            {statusFilter && (
+              <button
+                onClick={() => {
+                  setStatusFilter('');
+                }}
+                className="btn btn-ghost text-sm"
+              >
+                <X className="w-4 h-4 mr-1" />
+                Clear
+              </button>
+            )}
+          </div>
 
-        <div className="text-sm text-dark-400">
-          Showing {((page - 1) * 20) + 1} to {Math.min(page * 20, pagination.total)} of {pagination.total} simulations
+          <div className="text-sm text-slate-500">
+            Showing {((page - 1) * 20) + 1} to {Math.min(page * 20, pagination.total)} of {pagination.total} simulations
+          </div>
         </div>
       </div>
 
       {/* List */}
       {loading && conversations.length === 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="recent-list">
           {[1, 2, 3, 4, 5, 6].map(i => (
-            <div key={i} className="card animate-pulse">
-              <Skeleton className="h-6 w-3/4 mb-2" />
-              <Skeleton className="h-4 w-1/2" />
-              <Skeleton className="h-4 w-1/3 mt-4" />
+            <div key={i} className="card animate-pulse" style={{padding: '1rem 1.25rem'}}>
+              <div className="h-6 w-3/4 mb-2 skeleton" />
+              <div className="h-4 w-1/2 skeleton" />
             </div>
           ))}
         </div>
       ) : error ? (
         <ErrorAlert message={error} onRetry={() => handleFetch(page)} />
       ) : conversations.length === 0 ? (
-        <div className="card text-center py-12">
-          <MessageSquare className="w-16 h-16 mx-auto mb-4 text-dark-600" />
-          <h3 className="text-lg font-medium text-white mb-2">No simulations yet</h3>
-          <p className="text-dark-400 mb-6">Start your first simulation to see it here</p>
-          <Link to="/simulate/new" className="btn-primary inline-flex items-center space-x-2">
+        <div className="card empty-state">
+          <MessageSquare className="empty-state-icon" />
+          <h3 className="empty-state-title">No simulations yet</h3>
+          <p className="empty-state-text">Start your first simulation to see it here</p>
+          <Link to="/simulate/new" className="btn btn-primary">
             <MessageSquare className="w-5 h-5" />
             <span>Create Simulation</span>
           </Link>
         </div>
       ) : (
         <>
-          <div className="space-y-3">
+          <div className="recent-list">
             {conversations.map((conv) => (
               <HistoryRow key={conv.id} conversation={conv} />
             ))}
@@ -121,11 +122,11 @@ export default function History() {
 
           {/* Pagination */}
           {pagination.pages > 1 && (
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex items-center justify-center gap-2 mt-6">
               <button
                 onClick={() => handlePageChange(page - 1)}
                 disabled={page === 1}
-                className="btn-secondary p-2 disabled:opacity-50"
+                className="btn btn-secondary p-2 disabled:opacity-50"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -149,7 +150,7 @@ export default function History() {
                       className={`w-10 h-10 rounded-lg font-medium transition-colors ${
                         page === pageNum
                           ? 'bg-primary-600 text-white'
-                          : 'text-dark-300 hover:bg-dark-700'
+                          : 'text-slate-500 hover:bg-slate-100'
                       }`}
                       aria-label={`Page ${pageNum}`}
                       aria-current={page === pageNum ? 'page' : undefined}
@@ -162,7 +163,7 @@ export default function History() {
               <button
                 onClick={() => handlePageChange(page + 1)}
                 disabled={page === pagination.pages}
-                className="btn-secondary p-2 disabled:opacity-50"
+                className="btn btn-secondary p-2 disabled:opacity-50"
                 aria-label="Next page"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -177,45 +178,43 @@ export default function History() {
 
 function HistoryRow({ conversation }) {
   const statusLabel = getStatusLabel(conversation.status);
-  const statusColor = getStatusColor(conversation.status);
   const time = formatRelativeTime(conversation.created_at);
+  const personaLabel = getPersonaLabel(conversation.persona);
+  const difficultyLabel = getDifficultyLabel(conversation.difficulty);
+  const isActive = conversation.status === 'active';
+  const scenarioName = conversation.scenario_name || 'Unknown Scenario';
 
   return (
-    <Link to={`/report/${conversation.id}`} className="card hover:border-dark-600 transition-colors block">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
-        <div className="md:col-span-2 min-w-0">
-          <div className="flex items-center space-x-3 mb-1">
-            <h3 className="font-semibold text-white truncate">{conversation.scenario_name || 'Unknown Scenario'}</h3>
-            <span className={`${statusColor} whitespace-nowrap`}>{statusLabel}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-sm text-dark-400">
-            <span className={getPersonaColor(conversation.persona)}>{getPersonaLabel(conversation.persona)}</span>
-            <span className={getDifficultyColor(conversation.difficulty)}>{getDifficultyLabel(conversation.difficulty)}</span>
-            <span>{time}</span>
-            <span>Turn {conversation.turn_count}</span>
-          </div>
-        </div>
-        <div className="text-center md:text-right">
+    <Link
+      to={isActive ? `/simulate/${conversation.id}` : `/report/${conversation.id}`}
+      className="recent-item"
+      aria-label={`${isActive ? 'Continue' : 'View'} ${scenarioName}`}
+    >
+      <div className="recent-item-content">
+        <h3 className="recent-item-title">{scenarioName}</h3>
+        <div className="recent-item-meta">
+          <span>{time}</span>
+          <span className="recent-item-meta-separator">·</span>
+          <span className={`badge ${getPersonaColor(conversation.persona)}`}>{personaLabel}</span>
+          <span className="recent-item-meta-separator">·</span>
+          <span className={`badge ${getDifficultyColor(conversation.difficulty)}`}>{difficultyLabel}</span>
+          <span className="recent-item-meta-separator">·</span>
+          <span>Turn {conversation.turn_count}</span>
           {conversation.overall_score !== null && (
-            <div className="mb-2">
-              <div className="flex items-center justify-end space-x-1 text-yellow-400 mb-1">
-                <Star className="w-4 h-4" />
-                <span className="text-2xl font-bold text-white">{conversation.overall_score}</span>
-              </div>
-              <p className="text-dark-500 text-xs">Overall Score</p>
-            </div>
-          )}
-          {conversation.eval_objective_achieved !== null && (
-            <div className="text-sm">
-              <span className={`font-medium ${conversation.eval_objective_achieved ? 'text-green-400' : 'text-yellow-400'}`}>
-                {conversation.eval_objective_achieved ? 'Objective Achieved' : 'Objective Not Achieved'}
-              </span>
-            </div>
+            <span className="recent-item-score">
+              <Star className="w-4 h-4" />
+              <span>{conversation.overall_score}</span>
+            </span>
           )}
         </div>
-        <div className="text-center md:text-right text-dark-500">
-          <ChevronRight className="w-5 h-5 mx-auto md:ml-auto" />
-        </div>
+      </div>
+      <div className="recent-item-actions">
+        <span className={`recent-item-status ${isActive ? 'recent-item-status-active' : ''}`}>
+          {isActive ? 'Continue' : statusLabel}
+        </span>
+        <span className="recent-item-chevron">
+          <ChevronRight className="w-5 h-5" />
+        </span>
       </div>
     </Link>
   );

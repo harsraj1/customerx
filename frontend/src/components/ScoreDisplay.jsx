@@ -1,11 +1,11 @@
 import { Target, MessageSquare, Shield, CheckCircle, TrendingUp, Star, AlertTriangle } from 'lucide-react';
 
 const DIMENSION_CONFIG = {
-  issueUnderstanding: { label: 'Issue Understanding', icon: Target, color: 'text-blue-400', bg: 'bg-blue-900/30' },
-  communication: { label: 'Communication', icon: MessageSquare, color: 'text-green-400', bg: 'bg-green-900/30' },
-  professionalism: { label: 'Professionalism', icon: Shield, color: 'text-purple-400', bg: 'bg-purple-900/30' },
-  resolution: { label: 'Resolution', icon: CheckCircle, color: 'text-orange-400', bg: 'bg-orange-900/30' },
-  policyCompliance: { label: 'Policy Compliance', icon: TrendingUp, color: 'text-cyan-400', bg: 'bg-cyan-900/30' }
+  issueUnderstanding: { label: 'Issue Understanding', icon: Target, color: 'text-blue-600', bg: 'bg-blue-50' },
+  communication: { label: 'Communication', icon: MessageSquare, color: 'text-green-600', bg: 'bg-green-50' },
+  professionalism: { label: 'Professionalism', icon: Shield, color: 'text-purple-600', bg: 'bg-purple-50' },
+  resolution: { label: 'Resolution', icon: CheckCircle, color: 'text-orange-600', bg: 'bg-orange-50' },
+  policyCompliance: { label: 'Policy Compliance', icon: TrendingUp, color: 'text-cyan-600', bg: 'bg-cyan-50' }
 };
 
 export function ScoreDisplay({ score, label, icon: Icon, color, bg, size = 'md' }) {
@@ -16,10 +16,10 @@ export function ScoreDisplay({ score, label, icon: Icon, color, bg, size = 'md' 
   };
 
   const getScoreColor = (score) => {
-    if (score >= 80) return 'text-green-400';
-    if (score >= 60) return 'text-yellow-400';
-    if (score >= 40) return 'text-orange-400';
-    return 'text-red-400';
+    if (score >= 80) return 'text-green-600';
+    if (score >= 60) return 'text-yellow-600';
+    if (score >= 40) return 'text-orange-600';
+    return 'text-red-600';
   };
 
   return (
@@ -27,7 +27,7 @@ export function ScoreDisplay({ score, label, icon: Icon, color, bg, size = 'md' 
       <div className={`relative ${sizeClasses[size]} rounded-full border-4 flex items-center justify-center ${bg} ${color} ${getScoreColor(score)}`}>
         <span className="font-bold">{score}</span>
       </div>
-      <p className="mt-2 text-center text-sm text-dark-300 font-medium">{label}</p>
+      <p className="mt-2 text-center text-sm text-slate-600 font-medium">{label}</p>
     </div>
   );
 }
@@ -40,14 +40,14 @@ export function ScoreCard({ score, label, icon: Icon, description }) {
     <div className="card">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center space-x-2">
-          <div className={`p-2 rounded-lg ${config.bg || 'bg-primary-900/30'} ${config.color || 'text-primary-400'}`}>
+          <div className={`p-2 rounded-lg ${config.bg || 'bg-primary-50'} ${config.color || 'text-primary-600'}`}>
             <IconComponent className="w-5 h-5" />
           </div>
-          <h4 className="font-medium text-white">{label}</h4>
+          <h4 className="font-medium text-slate-900">{label}</h4>
         </div>
-        <div className="text-2xl font-bold text-white">{score}</div>
+        <div className="text-2xl font-bold text-slate-900">{score}</div>
       </div>
-      {description && <p className="text-dark-400 text-sm">{description}</p>}
+      {description && <p className="text-slate-500 text-sm">{description}</p>}
     </div>
   );
 }
@@ -60,13 +60,13 @@ export function ScoreGrid({ scores, overallScore, objectiveAchieved }) {
           score={overallScore}
           label="Overall Score"
           icon={Star}
-          color="text-yellow-400"
-          bg="bg-yellow-900/30"
+          color="text-yellow-600"
+          bg="bg-yellow-50"
           size="lg"
         />
       </div>
       {Object.entries(scores).map(([key, score]) => {
-        const config = DIMENSION_CONFIG[key] || { label: key, icon: Target, color: 'text-primary-400', bg: 'bg-primary-900/30' };
+        const config = DIMENSION_CONFIG[key] || { label: key, icon: Target, color: 'text-primary-600', bg: 'bg-primary-50' };
         const Icon = config.icon;
         return (
           <ScoreDisplay
@@ -86,9 +86,9 @@ export function ScoreGrid({ scores, overallScore, objectiveAchieved }) {
 
 export function ObjectiveBadge({ achieved }) {
   return (
-    <div className={`inline-flex items-center space-x-2 px-4 py-2 rounded-lg ${achieved ? 'bg-green-900/50 border border-green-800' : 'bg-yellow-900/50 border border-yellow-800'}`}>
-      <div className={`w-3 h-3 rounded-full ${achieved ? 'bg-green-400' : 'bg-yellow-400 animate-pulse'}`} />
-      <span className={`font-medium ${achieved ? 'text-green-300' : 'text-yellow-300'}`}>
+    <div className={`inline-flex items-center space-x-2 px-4 py-2 rounded-lg ${achieved ? 'bg-success-50 border border-success-100' : 'bg-warning-50 border border-warning-100'}`}>
+      <div className={`w-3 h-3 rounded-full ${achieved ? 'bg-success-500' : 'bg-warning-500 animate-pulse'}`} />
+      <span className={`font-medium ${achieved ? 'text-success-700' : 'text-warning-700'}`}>
         {achieved ? 'Objective Achieved' : 'Objective Not Achieved'}
       </span>
     </div>
@@ -97,41 +97,41 @@ export function ObjectiveBadge({ achieved }) {
 
 export function StrengthsImprovements({ strengths = [], improvements = [] }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
       <div className="card">
-        <h4 className="flex items-center space-x-2 text-white mb-4">
-          <Star className="w-5 h-5 text-yellow-400" />
+        <h4 className="flex items-center space-x-2 text-slate-900 mb-4">
+          <Star className="w-5 h-5 text-yellow-600" />
           <span>Strengths</span>
         </h4>
         <ul className="space-y-2">
           {strengths.length > 0 ? (
             strengths.map((strength, index) => (
-              <li key={index} className="flex items-start space-x-2 text-dark-300 text-sm">
-                <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5" />
+              <li key={index} className="flex items-start space-x-2 text-slate-600 text-sm">
+                <CheckCircle className="w-4 h-4 text-success-500 flex-shrink-0 mt-0.5" />
                 <span>{strength}</span>
               </li>
             ))
           ) : (
-            <li className="text-dark-500 text-sm">No strengths identified</li>
+            <li className="text-slate-500 text-sm">No strengths identified</li>
           )}
         </ul>
       </div>
 
       <div className="card">
-        <h4 className="flex items-center space-x-2 text-white mb-4">
-          <AlertTriangle className="w-5 h-5 text-orange-400" />
+        <h4 className="flex items-center space-x-2 text-slate-900 mb-4">
+          <AlertTriangle className="w-5 h-5 text-orange-500" />
           <span>Areas for Improvement</span>
         </h4>
         <ul className="space-y-2">
           {improvements.length > 0 ? (
             improvements.map((improvement, index) => (
-              <li key={index} className="flex items-start space-x-2 text-dark-300 text-sm">
-                <AlertTriangle className="w-4 h-4 text-orange-400 flex-shrink-0 mt-0.5" />
+              <li key={index} className="flex items-start space-x-2 text-slate-600 text-sm">
+                <AlertTriangle className="w-4 h-4 text-orange-500 flex-shrink-0 mt-0.5" />
                 <span>{improvement}</span>
               </li>
             ))
           ) : (
-            <li className="text-dark-500 text-sm">No improvements identified</li>
+            <li className="text-slate-500 text-sm">No improvements identified</li>
           )}
         </ul>
       </div>
@@ -143,21 +143,21 @@ export function EvidenceList({ evidence = [] }) {
   if (evidence.length === 0) return null;
 
   return (
-    <div className="card">
-      <h4 className="flex items-center space-x-2 text-white mb-4">
-        <MessageSquare className="w-5 h-5 text-primary-400" />
+    <div className="card mb-6">
+      <h4 className="flex items-center space-x-2 text-slate-900 mb-4">
+        <MessageSquare className="w-5 h-5 text-primary-600" />
         <span>Transcript Evidence</span>
       </h4>
       <div className="space-y-4">
         {evidence.map((item, index) => (
-          <div key={index} className="bg-dark-900/50 rounded-lg p-4 border border-dark-700">
+          <div key={index} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
             <div className="flex items-center justify-between mb-2">
-              <span className="badge-primary">{item.dimension}</span>
+              <span className="badge badge-primary">{item.dimension}</span>
             </div>
-            <blockquote className="text-dark-300 text-sm italic border-l-2 border-primary-600 pl-3 my-2">
+            <blockquote className="text-slate-600 text-sm italic border-l-2 border-primary-500 pl-3 my-2">
               "{item.quote}"
             </blockquote>
-            <p className="text-dark-400 text-sm">{item.interpretation}</p>
+            <p className="text-slate-500 text-sm">{item.interpretation}</p>
           </div>
         ))}
       </div>

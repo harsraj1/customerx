@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useConversations } from '../hooks/useConversations.js';
 import { LoadingSpinner } from '../components/LoadingSpinner.jsx';
 import { ErrorAlert } from '../components/ErrorAlert.jsx';
@@ -11,11 +11,9 @@ import { Link } from 'react-router-dom';
 
 export default function EvaluationReport() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { getConversation, evaluateConversation } = useConversations();
+  const { getReport, evaluateConversation } = useConversations();
 
   const [report, setReport] = useState(null);
-  const [conversation, setConversation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [evaluating, setEvaluating] = useState(false);
   const [error, setError] = useState(null);
@@ -24,15 +22,15 @@ export default function EvaluationReport() {
   const fetchReport = useCallback(async () => {
     try {
       setLoading(true);
-      const conv = await getConversation(id);
-      setConversation(conv);
+      const data = await getReport(id);
+      setReport(data);
       setError(null);
     } catch (err) {
       setError(err.message || 'Failed to load report');
     } finally {
       setLoading(false);
     }
-  }, [getConversation, id]);
+  }, [getReport, id]);
 
   useEffect(() => {
     fetchReport();
@@ -43,7 +41,7 @@ export default function EvaluationReport() {
       setEvaluating(true);
       setError(null);
       await evaluateConversation(id);
-      fetchReport();
+      await fetchReport();
     } catch (err) {
       setError(err.message || 'Failed to generate evaluation');
     } finally {
@@ -59,66 +57,64 @@ export default function EvaluationReport() {
     );
   }
 
-  if (error && !conversation) {
+  if (error && !report) {
     return (
       <div className="card text-center py-12">
         <ErrorAlert message={error} onRetry={fetchReport} />
-        <Link to="/history" className="btn-secondary mt-4 inline-flex">Back to History</Link>
+        <Link to="/history" className="btn btn-secondary mt-4 inline-flex">Back to History</Link>
       </div>
     );
   }
 
-  if (!conversation) return null;
+  if (!report) return null;
 
-  const evaluation = conversation.evaluation?.report;
-  const overallScore = conversation.evaluation?.overall_score || 0;
-  const objectiveAchieved = conversation.evaluation?.objective_achieved || false;
+  const { conversation, scenario, evaluation: evaluationResult } = report;
+  const evaluation = evaluationResult?.report;
+  const overallScore = evaluationResult?.overall_score || 0;
+  const objectiveAchieved = evaluationResult?.objective_achieved || false;
   const scores = evaluation?.scores || {};
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="page-evaluation">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center space-x-3">
-          <Link to="/history" className="btn-ghost p-2" aria-label="Back to history">
+      <div className="page-heading">
+        <div className="page-heading-content">
+          <Link to="/history" className="btn btn-ghost p-2 mb-4" aria-label="Back to history">
             <ChevronLeft className="w-5 h-5" />
           </Link>
-          <div>
-            <h1 className="text-2xl font-bold text-white">Evaluation Report</h1>
-            <p className="text-dark-400 text-sm">{conversation.scenario?.name || 'Simulation'}</p>
-          </div>
+          <h1>Evaluation Report</h1>
+          <p className="heading-copy">{scenario?.name || 'Simulation'}</p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <span className={getPersonaColor(conversation.scenario?.persona)}>
-            {getPersonaLabel(conversation.scenario?.persona)}
+        <div className="page-heading-actions flex items-center gap-3">
+          <span className={`badge ${getPersonaColor(scenario?.persona)}`}>
+            {getPersonaLabel(scenario?.persona)}
           </span>
           <span className={`badge ${getStatusColor(conversation.status)}`}>
             {getStatusLabel(conversation.status)}
           </span>
-          <span className="badge-primary">Turn {conversation.turn_count}</span>
+          <span className="badge badge-primary">Turn {conversation.turn_count}</span>
         </div>
       </div>
 
       {/* Scenario Info */}
-      <div className="card">
+      <div className="card mb-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <p className="text-dark-400 text-sm">Company</p>
-            <p className="font-medium text-white">{conversation.scenario?.company}</p>
+            <p className="text-slate-500 text-sm">Company</p>
+            <p className="font-medium text-slate-900">{scenario?.company}</p>
           </div>
           <div>
-            <p className="text-dark-400 text-sm">Product</p>
-            <p className="font-medium text-white">{conversation.scenario?.product}</p>
+            <p className="text-slate-500 text-sm">Product</p>
+            <p className="font-medium text-slate-900">{scenario?.product}</p>
           </div>
           <div>
-            <p className="text-dark-400 text-sm">Date</p>
-            <p className="font-medium text-white">{formatDate(conversation.created_at)}</p>
+            <p className="text-slate-500 text-sm">Date</p>
+            <p className="font-medium text-slate-900">{formatDate(conversation.created_at)}</p>
           </div>
         </div>
-        <div className="mt-4 pt-4 border-t border-dark-700">
-          <p className="text-dark-400 text-sm">Objective</p>
-          <p className="font-medium text-white">{conversation.scenario?.objective}</p>
+        <div className="mt-4 pt-4 border-t border-slate-200">
+          <p className="text-slate-500 text-sm">Objective</p>
+          <p className="font-medium text-slate-900">{scenario?.objective}</p>
         </div>
       </div>
 
@@ -139,12 +135,12 @@ export default function EvaluationReport() {
 
           {/* Summary */}
           {evaluation.summary && (
-            <div className="card">
-              <h3 className="text-lg font-semibold text-white mb-3 flex items-center space-x-2">
-                <MessageSquare className="w-5 h-5 text-primary-400" />
+            <div className="card mb-6">
+              <h3 className="text-lg font-semibold text-slate-900 mb-3 flex items-center space-x-2">
+                <MessageSquare className="w-5 h-5 text-primary-600" />
                 <span>Summary</span>
               </h3>
-              <p className="text-dark-300">{evaluation.summary}</p>
+              <p className="text-slate-600">{evaluation.summary}</p>
             </div>
           )}
 
@@ -158,23 +154,23 @@ export default function EvaluationReport() {
           <EvidenceList evidence={evaluation.evidence || []} />
 
           {/* Actions */}
-          <div className="flex justify-center gap-3 pt-4 border-t border-dark-700">
-            <Link to={`/simulate/${id}`} className="btn-secondary flex items-center space-x-2">
+          <div className="flex justify-center gap-3 pt-4 border-t border-slate-200 mt-6">
+            <Link to={`/simulate/${id}`} className="btn btn-secondary flex items-center space-x-2">
               <MessageSquare className="w-5 h-5" />
               <span>View Transcript</span>
             </Link>
-            <Link to="/history" className="btn-ghost">Back to History</Link>
+            <Link to="/history" className="btn btn-ghost">Back to History</Link>
           </div>
         </>
       ) : conversation.status === 'completed' ? (
         <div className="card text-center py-12">
-          <RotateCcw className="w-16 h-16 mx-auto mb-4 text-primary-400" />
-          <h3 className="text-lg font-medium text-white mb-2">No evaluation yet</h3>
-          <p className="text-dark-400 mb-6">Generate an AI evaluation report for this simulation</p>
+          <RotateCcw className="w-16 h-16 mx-auto mb-4 text-primary-600" />
+          <h3 className="text-lg font-medium text-slate-900 mb-2">No evaluation yet</h3>
+          <p className="text-slate-500 mb-6">Generate an AI evaluation report for this simulation</p>
           <button
             onClick={handleEvaluate}
             disabled={evaluating}
-            className="btn-primary flex items-center space-x-2 mx-auto"
+            className="btn btn-primary flex items-center space-x-2 mx-auto"
           >
             {evaluating ? <LoadingSpinner size="sm" /> : <RotateCcw className="w-5 h-5" />}
             <span>{evaluating ? 'Generating...' : 'Generate Evaluation Report'}</span>
@@ -182,17 +178,17 @@ export default function EvaluationReport() {
         </div>
       ) : (
         <div className="card text-center py-12">
-          <Flag className="w-16 h-16 mx-auto mb-4 text-yellow-400" />
-          <h3 className="text-lg font-medium text-white mb-2">Simulation not completed</h3>
-          <p className="text-dark-400 mb-6">Evaluation reports are only available for completed or ended simulations.</p>
-          <Link to="/history" className="btn-secondary">Back to History</Link>
+          <Flag className="w-16 h-16 mx-auto mb-4 text-warning-600" />
+          <h3 className="text-lg font-medium text-slate-900 mb-2">Simulation not completed</h3>
+          <p className="text-slate-500 mb-6">Evaluation reports are only available for completed or ended simulations.</p>
+          <Link to="/history" className="btn btn-secondary">Back to History</Link>
         </div>
       )}
 
       {/* Transcript Toggle */}
       <button
         onClick={() => setShowTranscript(!showTranscript)}
-        className="btn-secondary w-full flex items-center justify-center space-x-2"
+        className="btn btn-secondary w-full flex items-center justify-center space-x-2 mt-6"
       >
         <MessageSquare className="w-5 h-5" />
         <span>{showTranscript ? 'Hide' : 'Show'} Full Transcript</span>
@@ -201,8 +197,8 @@ export default function EvaluationReport() {
 
       {/* Full Transcript */}
       {showTranscript && conversation.messages && conversation.messages.length > 0 && (
-        <div className="card">
-          <h3 className="text-lg font-semibold text-white mb-4">Conversation Transcript</h3>
+        <div className="card mt-6">
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Conversation Transcript</h3>
           <MessageList messages={conversation.messages} />
         </div>
       )}

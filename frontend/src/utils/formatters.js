@@ -1,5 +1,14 @@
+function parseDate(dateString) {
+  const sqliteUtcTimestamp = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/;
+  const normalizedDate = sqliteUtcTimestamp.test(dateString)
+    ? `${dateString.replace(' ', 'T')}Z`
+    : dateString;
+
+  return new Date(normalizedDate);
+}
+
 export function formatDate(dateString) {
-  const date = new Date(dateString);
+  const date = parseDate(dateString);
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
@@ -10,7 +19,7 @@ export function formatDate(dateString) {
 }
 
 export function formatRelativeTime(dateString) {
-  const date = new Date(dateString);
+  const date = parseDate(dateString);
   const now = new Date();
   const diffMs = now - date;
   const diffMins = Math.floor(diffMs / 60000);
@@ -72,7 +81,7 @@ export function getStatusLabel(status) {
 export function getStatusColor(status) {
   const colors = {
     active: 'badge-primary',
-    ended: 'badge-secondary',
+    ended: 'badge-neutral',
     completed: 'badge-success'
   };
   return colors[status] || 'badge-primary';

@@ -67,34 +67,34 @@ export default function NewSimulation() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
+    <div className="page-new-simulation max-w-3xl mx-auto">
       {/* Header */}
-      <div className="flex items-center space-x-4">
-        <Link to="/scenarios" className="btn-ghost p-2" aria-label="Back to scenarios">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold text-white">New Simulation</h1>
-          <p className="text-dark-400 mt-1">Configure your customer simulation</p>
+      <div className="page-heading">
+        <div className="page-heading-content">
+          <Link to="/scenarios" className="btn btn-ghost p-2 mb-4" aria-label="Back to scenarios">
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <h1>New Simulation</h1>
+          <p className="heading-copy">Configure your customer simulation</p>
         </div>
       </div>
 
       {error && <ErrorAlert message={error} onDismiss={() => setError(null)} />}
 
       {/* Step 1: Scenario Selection */}
-      <section className="card">
-        <h2 className="text-lg font-semibold text-white mb-4 flex items-center space-x-2">
-          <Target className="w-5 h-5 text-primary-400" />
+      <section className="card mb-6">
+        <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center space-x-2">
+          <Target className="w-5 h-5 text-primary-600" />
           <span>1. Select Scenario</span>
         </h2>
 
         {(() => {
             if (scenariosLoading) {
               return (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="scenario-grid">
                   {[1, 2, 3].map(i => (
-                    <div key={i} className="animate-pulse">
-                      <Skeleton className="h-24 w-full rounded-lg" />
+                    <div key={i} className="card scenario-card animate-pulse">
+                      <div className="h-24 w-full rounded-lg skeleton" />
                     </div>
                   ))}
                 </div>
@@ -104,22 +104,28 @@ export default function NewSimulation() {
               return <ErrorAlert message={scenariosError} onRetry={() => window.location.reload()} />;
             }
             return (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="scenario-grid">
                 {scenarios.map((scenario) => (
                   <button
                     type="button"
                     key={scenario.id}
                     onClick={() => setSelectedScenario(scenario)}
-                    className={`card p-4 scenario-option ${selectedScenario?.id === scenario.id ? 'selected' : ''}`}
+                    className={`card scenario-card scenario-option ${selectedScenario?.id === scenario.id ? 'selected' : ''}`}
                     aria-pressed={selectedScenario?.id === scenario.id}
+                    style={{padding: '1.5rem'}}
                   >
-                    <h3 className="font-semibold text-white mb-1">{scenario.name}</h3>
-                    <p className="text-dark-400 text-sm mb-2">{scenario.company} · {scenario.product}</p>
-                    <p className="text-dark-500 text-sm line-clamp-2 mb-3">{scenario.complaint}</p>
-                    <div className="flex items-center gap-2">
-                      <span className={getPersonaColor(scenario.persona)}>{getPersonaLabel(scenario.persona)}</span>
-                      <span className={getDifficultyColor(scenario.difficulty)}>{getDifficultyLabel(scenario.difficulty)}</span>
+                    <h3 className="scenario-card-name">{scenario.name}</h3>
+                    <p className="scenario-card-meta">{scenario.company} · {scenario.product}</p>
+                    <p className="scenario-card-description">{scenario.complaint}</p>
+                    <div className="scenario-card-tags">
+                      <span className={`badge ${getPersonaColor(scenario.persona)}`}>{getPersonaLabel(scenario.persona)}</span>
+                      <span className={`badge ${getDifficultyColor(scenario.difficulty)}`}>{getDifficultyLabel(scenario.difficulty)}</span>
                     </div>
+                    {selectedScenario?.id === scenario.id && (
+                      <div className="absolute top-3 right-3 w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center">
+                        <ChevronRight className="w-3 h-3 text-white" />
+                      </div>
+                    )}
                   </button>
                 ))}
               </div>
@@ -128,13 +134,13 @@ export default function NewSimulation() {
       </section>
 
       {/* Step 2: Persona Selection */}
-      <section className="card">
-        <h2 className="text-lg font-semibold text-white mb-4 flex items-center space-x-2">
-          <User className="w-5 h-5 text-primary-400" />
+      <section className="card mb-6">
+        <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center space-x-2">
+          <User className="w-5 h-5 text-primary-600" />
           <span>2. Select Customer Persona</span>
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="scenario-grid">
           {PERSONAS.map((p) => (
             <PersonaOption
               key={p.value}
@@ -147,13 +153,13 @@ export default function NewSimulation() {
       </section>
 
       {/* Step 3: Difficulty Selection */}
-      <section className="card">
-        <h2 className="text-lg font-semibold text-white mb-4 flex items-center space-x-2">
-          <Zap className="w-5 h-5 text-primary-400" />
+      <section className="card mb-6">
+        <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center space-x-2">
+          <Zap className="w-5 h-5 text-primary-600" />
           <span>3. Select Difficulty</span>
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="scenario-grid">
           {DIFFICULTIES.map((d) => (
             <DifficultyOption
               key={d.value}
@@ -166,29 +172,29 @@ export default function NewSimulation() {
       </section>
 
       {/* Summary & Start */}
-      <section className="card border-primary-800 bg-primary-900/20">
-        <h2 className="text-lg font-semibold text-white mb-4 flex items-center space-x-2">
-          <Play className="w-5 h-5 text-primary-400" />
+      <section className="card border-primary-200 bg-primary-50">
+        <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center space-x-2">
+          <Play className="w-5 h-5 text-primary-600" />
           <span>4. Start Simulation</span>
         </h2>
 
         {selectedScenario && (
-          <div className="space-y-3 mb-6 p-4 bg-dark-800/50 rounded-lg border border-dark-700">
+          <div className="space-y-3 mb-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
             <div className="flex items-center justify-between">
-              <span className="text-dark-400">Scenario</span>
-              <span className="font-medium text-white">{selectedScenario.name}</span>
+              <span className="text-slate-500">Scenario</span>
+              <span className="font-medium text-slate-900">{selectedScenario.name}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-dark-400">Persona</span>
-              <span className={`font-medium ${getPersonaColor(persona)}`}>{getPersonaLabel(persona)}</span>
+              <span className="text-slate-500">Persona</span>
+              <span className={`font-medium badge ${getPersonaColor(persona)}`}>{getPersonaLabel(persona)}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-dark-400">Difficulty</span>
-              <span className={`font-medium ${getDifficultyColor(difficulty)}`}>{getDifficultyLabel(difficulty)}</span>
+              <span className="text-slate-500">Difficulty</span>
+              <span className={`font-medium badge ${getDifficultyColor(difficulty)}`}>{getDifficultyLabel(difficulty)}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-dark-400">Objective</span>
-              <span className="font-medium text-white text-right max-w-[200px] truncate">{selectedScenario.objective}</span>
+              <span className="text-slate-500">Objective</span>
+              <span className="font-medium text-slate-900 text-right max-w-[200px] truncate">{selectedScenario.objective}</span>
             </div>
           </div>
         )}
@@ -196,7 +202,7 @@ export default function NewSimulation() {
         <button
           onClick={handleStart}
           disabled={!selectedScenario || starting || startLoading}
-          className="btn-primary w-full py-3 text-lg flex items-center justify-center space-x-2"
+          className="btn btn-primary w-full py-3 text-lg flex items-center justify-center space-x-2"
         >
           {starting ? (
             <>
@@ -212,7 +218,7 @@ export default function NewSimulation() {
         </button>
 
         {!selectedScenario && (
-          <p className="text-center text-dark-400 text-sm mt-3">Select a scenario to begin</p>
+          <p className="text-center text-slate-500 text-sm mt-3">Select a scenario to begin</p>
         )}
       </section>
     </div>
@@ -228,18 +234,19 @@ function PersonaOption({ persona, selected, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`card p-4 text-center transition-all ${selected ? 'border-primary-500 ring-2 ring-primary-500/50' : 'hover:border-dark-600'}`}
+      className={`card scenario-card scenario-option text-center transition-all relative ${selected ? 'border-primary-500 ring-2 ring-primary-500/50' : 'hover:border-slate-300'}`}
+      style={{padding: '1.5rem'}}
     >
       {selected && (
-        <div className="absolute top-2 right-2 w-5 h-5 bg-primary-500 rounded-full flex items-center justify-center">
+        <div className="absolute top-3 right-3 w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center">
           <ChevronRight className="w-3 h-3 text-white" />
         </div>
       )}
       <div className={`p-3 rounded-xl mb-3 ${bgClass}`}>
         <Icon className="w-6 h-6 mx-auto" />
       </div>
-      <h4 className="font-medium text-white mb-1">{persona.label}</h4>
-      <p className="text-dark-400 text-sm">{persona.description}</p>
+      <h4 className="font-medium text-slate-900 mb-1">{persona.label}</h4>
+      <p className="text-slate-500 text-sm">{persona.description}</p>
     </button>
   );
 }
@@ -255,18 +262,19 @@ function DifficultyOption({ difficulty, selected, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`card p-4 text-center transition-all ${selected ? 'border-primary-500 ring-2 ring-primary-500/50' : 'hover:border-dark-600'}`}
+      className={`card scenario-card scenario-option text-center transition-all relative ${selected ? 'border-primary-500 ring-2 ring-primary-500/50' : 'hover:border-slate-300'}`}
+      style={{padding: '1.5rem'}}
     >
       {selected && (
-        <div className="absolute top-2 right-2 w-5 h-5 bg-primary-500 rounded-full flex items-center justify-center">
+        <div className="absolute top-3 right-3 w-6 h-6 bg-primary-500 rounded-full flex items-center justify-center">
           <ChevronRight className="w-3 h-3 text-white" />
         </div>
       )}
       <span className={`${colors[difficulty.value]} text-base px-4 py-1 mb-3 inline-block`}>
         {difficulty.label}
       </span>
-      <h4 className="font-medium text-white mb-1">{difficulty.label}</h4>
-      <p className="text-dark-400 text-sm">{difficulty.description}</p>
+      <h4 className="font-medium text-slate-900 mb-1">{difficulty.label}</h4>
+      <p className="text-slate-500 text-sm">{difficulty.description}</p>
     </button>
   );
 }
