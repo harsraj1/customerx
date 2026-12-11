@@ -322,6 +322,18 @@ POST /api/conversations/:id/evaluate
 
 ---
 
+#### Get Evaluation
+```
+GET /api/conversations/:id/evaluate
+```
+
+Returns the saved evaluation for a conversation.
+
+**Errors:**
+- `404` - Evaluation not found
+
+---
+
 #### Get Evaluation Report
 ```
 GET /api/reports/:id

@@ -6,6 +6,6 @@ import { evaluateConversationSchema, conversationParamsSchema } from './evaluati
 const router = express.Router();
 
 router.post('/:id/evaluate', validateParams(conversationParamsSchema), validate(evaluateConversationSchema), evaluationController.evaluate);
-router.get('/:id', validateParams(conversationParamsSchema), evaluationController.getReport);
+router.get('/:id/evaluate', validateParams(conversationParamsSchema), evaluationController.getReport);
 
 export default router;
