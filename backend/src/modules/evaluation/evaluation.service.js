@@ -53,7 +53,7 @@ export const evaluationService = {
     });
   },
 
-  async getByConversationId(conversationId) {
+  getByConversationId(conversationId) {
     const row = db.prepare('SELECT * FROM evaluations WHERE conversation_id = ?').get(conversationId);
     if (!row) return null;
     return this.formatEvaluation(row);
