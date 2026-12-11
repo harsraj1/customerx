@@ -52,7 +52,7 @@ export const reportsService = {
              e.overall_score, e.objective_achieved as eval_objective_achieved
       FROM conversations c
       LEFT JOIN scenarios s ON c.scenario_id = s.id
-      LEFT JOIN evaluations e ON c.id = e.conversation_id
+      INNER JOIN evaluations e ON c.id = e.conversation_id
     `;
     const conditions = [];
     const params = [];
@@ -78,6 +78,7 @@ export const reportsService = {
     const totalQuery = `
       SELECT COUNT(*) as count
       FROM conversations c
+      INNER JOIN evaluations e ON c.id = e.conversation_id
       ${conditions.length > 0 ? 'WHERE ' + conditions.join(' AND ') : ''}
     `;
     const total = db.prepare(totalQuery).get(...params.slice(0, -2)).count;

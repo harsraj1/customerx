@@ -3,16 +3,22 @@ import { safeJsonParse, safeJsonStringify, parseJsonField, withTransaction } fro
 
 export const conversationsRepository = {
   findAll(filters = {}) {
-    let query = 'SELECT * FROM conversations';
+    let query = `
+      SELECT c.*, s.name as scenario_name, s.company, s.persona, s.difficulty,
+             e.overall_score, e.objective_achieved as eval_objective_achieved
+      FROM conversations c
+      LEFT JOIN scenarios s ON c.scenario_id = s.id
+      LEFT JOIN evaluations e ON c.id = e.conversation_id
+    `;
     const conditions = [];
     const params = [];
 
     if (filters.scenario_id) {
-      conditions.push('scenario_id = ?');
+      conditions.push('c.scenario_id = ?');
       params.push(filters.scenario_id);
     }
     if (filters.status) {
-      conditions.push('status = ?');
+      conditions.push('c.status = ?');
       params.push(filters.status);
     }
 
@@ -20,7 +26,7 @@ export const conversationsRepository = {
       query += ' WHERE ' + conditions.join(' AND ');
     }
 
-    query += ' ORDER BY created_at DESC';
+    query += ' ORDER BY c.created_at DESC';
 
     if (filters.limit) {
       query += ' LIMIT ?';
@@ -36,6 +42,32 @@ export const conversationsRepository = {
       ...row,
       state_json: parseJsonField(row, 'state_json')
     }));
+  },
+
+  countAll(filters = {}) {
+    const conditions = [];
+    const params = [];
+
+    if (filters.scenario_id) {
+      conditions.push('scenario_id = ?');
+      params.push(filters.scenario_id);
+    }
+    if (filters.status) {
+      conditions.push('status = ?');
+      params.push(filters.status);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    return db.prepare(`SELECT COUNT(*) as count FROM conversations ${whereClause}`).get(...params).count;
+  },
+
+  countByStatus() {
+    const counts = { active: 0, completed: 0, ended: 0 };
+    const rows = db.prepare('SELECT status, COUNT(*) as count FROM conversations GROUP BY status').all();
+    for (const row of rows) {
+      counts[row.status] = row.count;
+    }
+    return counts;
   },
 
   findById(id) {

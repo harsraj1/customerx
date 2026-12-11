@@ -1,5 +1,12 @@
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
+function buildQueryString(params) {
+  const entries = Object.entries(params).filter(([, value]) => (
+    value !== undefined && value !== null && value !== ''
+  ));
+  return new URLSearchParams(entries).toString();
+}
+
 async function request(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint}`;
   const config = {
@@ -41,7 +48,7 @@ export const api = {
   endConversation: (id) => request(`/conversations/${id}/end`, { method: 'POST' }),
   getConversation: (id) => request(`/conversations/${id}`),
   listConversations: (params = {}) => {
-    const query = new URLSearchParams(params).toString();
+    const query = buildQueryString(params);
     return request(`/conversations${query ? `?${query}` : ''}`);
   },
 
@@ -51,6 +58,10 @@ export const api = {
 
   // Reports
   getReport: (id) => request(`/reports/${id}`),
+  listReports: (params = {}) => {
+    const query = buildQueryString(params);
+    return request(`/reports${query ? `?${query}` : ''}`);
+  },
 
   // Health
   healthCheck: () => request('/health')

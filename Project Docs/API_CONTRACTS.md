@@ -342,21 +342,76 @@ GET /api/reports/:id
 **Response (200):**
 ```json
 {
-  "id": "integer",
-  "conversationId": "integer",
-  "overallScore": "integer",
-  "objectiveAchieved": "boolean",
-  "scores": { "..." },
-  "strengths": ["string"],
-  "improvements": ["string"],
-  "summary": "string",
-  "evidence": [{ "..." }],
-  "createdAt": "ISO 8601 datetime"
+  "report": {
+    "conversation": {
+      "id": "integer",
+      "status": "string",
+      "turn_count": "integer",
+      "messages": []
+    },
+    "scenario": {
+      "id": "integer",
+      "name": "string",
+      "company": "string",
+      "product": "string",
+      "persona": "string",
+      "difficulty": "string",
+      "objective": "string"
+    },
+    "evaluation": {
+      "overall_score": "integer",
+      "objective_achieved": "boolean",
+      "report": {
+        "scores": {},
+        "strengths": ["string"],
+        "improvements": ["string"],
+        "summary": "string",
+        "evidence": []
+      }
+    }
+  }
 }
 ```
 
 **Errors:**
 - `404` - Report not found
+
+---
+
+#### List Evaluation Reports
+```
+GET /api/reports
+```
+
+Returns only conversations with saved evaluations.
+
+**Query Parameters:**
+- `page` (optional, default: 1)
+- `limit` (optional, default: 20, max: 50)
+- `status` (optional, enum: active|completed|ended)
+- `scenario_id` (optional, filter by scenario)
+
+**Response (200):**
+```json
+{
+  "reports": [
+    {
+      "id": "integer",
+      "scenario_id": "integer",
+      "scenario_name": "string",
+      "status": "string",
+      "overall_score": "integer",
+      "created_at": "ISO 8601 datetime"
+    }
+  ],
+  "pagination": {
+    "page": "integer",
+    "limit": "integer",
+    "total": "integer",
+    "pages": "integer"
+  }
+}
+```
 
 ---
 
@@ -368,10 +423,10 @@ GET /api/conversations
 ```
 
 **Query Parameters:**
-- `status` (optional, enum: active|completed|ended|all, default: all)
-- `limit` (optional, default: 20, max: 100)
-- `offset` (optional, default: 0)
-- `scenarioId` (optional, filter by scenario)
+- `status` (optional, enum: active|completed|ended)
+- `page` (optional, default: 1)
+- `limit` (optional, default: 20, max: 50)
+- `scenario_id` (optional, filter by scenario)
 
 **Response (200):**
 ```json
@@ -379,18 +434,29 @@ GET /api/conversations
   "conversations": [
     {
       "id": "integer",
-      "scenarioId": "integer",
-      "scenarioName": "string",
+      "scenario_id": "integer",
+      "scenario_name": "string",
       "status": "string",
-      "turnCount": "integer",
-      "objectiveAchieved": "boolean",
-      "overallScore": "integer|null",
+      "turn_count": "integer",
+      "objective_achieved": "boolean",
+      "overall_score": "integer|null",
+      "eval_objective_achieved": "boolean|null",
       "persona": "string",
-      "createdAt": "ISO 8601 datetime",
-      "endedAt": "ISO 8601 datetime|null"
+      "created_at": "ISO 8601 datetime",
+      "ended_at": "ISO 8601 datetime|null"
     }
   ],
-  "total": "integer"
+  "pagination": {
+    "page": "integer",
+    "limit": "integer",
+    "total": "integer",
+    "pages": "integer"
+  },
+  "stats": {
+    "active": "integer",
+    "completed": "integer",
+    "ended": "integer"
+  }
 }
 ```
 

@@ -128,14 +128,12 @@ export const conversationsService = {
     const offset = (page - 1) * limit;
 
     const conversations = conversationsRepository.findAll({ ...filters, limit, offset });
-    const total = db.prepare('SELECT COUNT(*) as count FROM conversations').get().count;
+    const total = conversationsRepository.countAll(filters);
 
     return {
       conversations,
-      pagination: { page, limit, total, pages: Math.ceil(total / limit) }
+      pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+      stats: conversationsRepository.countByStatus()
     };
   }
 };
-
-// Need to import db for the count query
-import { db } from '../../config/database.js';
