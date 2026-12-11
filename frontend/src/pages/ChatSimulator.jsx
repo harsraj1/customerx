@@ -65,6 +65,13 @@ export default function ChatSimulator() {
     }
   };
 
+  const handleMessageKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      handleSend(e);
+    }
+  };
+
   const handleEnd = async () => {
     try {
       setError(null);
@@ -172,6 +179,7 @@ export default function ChatSimulator() {
                 ref={textareaRef}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
+                onKeyDown={handleMessageKeyDown}
                 placeholder="Type your response as the support agent..."
                 className="textarea pr-12 min-h-[50px] max-h-[150px]"
                 rows={1}
