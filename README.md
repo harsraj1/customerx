@@ -122,7 +122,7 @@ customerx/
 
 ## 🚀 Deploying to Vercel
 
-Deploy this repository as two Vercel projects connected to the same Git repository:
+The production deployments are available at [customerx-web.vercel.app](https://customerx-web.vercel.app) and [customerx-api.vercel.app](https://customerx-api.vercel.app). The frontend and backend are separate Vercel projects:
 
 1. **Backend API**: Set the project root directory to `backend`. Vercel detects the Express app in `src/server.js`.
    Add these environment variables in the Vercel project settings:
@@ -130,11 +130,12 @@ Deploy this repository as two Vercel projects connected to the same Git reposito
    - `LIBSQL_CONNECTION_URL`
    - `LIBSQL_AUTH_TOKEN`
    - `FRONTEND_URL` set to the frontend's production origin (for example, `https://customerx-web.vercel.app`)
+   - `NODE_ENV=production`
 2. **Frontend**: Set the project root directory to `frontend` and use the Vite preset. Add `VITE_API_BASE` set to the backend URL with `/api` appended (for example, `https://customerx-api.vercel.app/api`).
    The [frontend Vercel config](frontend/vercel.json) rewrites client-side routes to `index.html`, so direct links such as `/simulate/1` work.
 3. Deploy the backend and frontend. If you change either project's environment variables, redeploy that project for the changes to take effect.
 
-Set variables for the Production environment (and Preview if you use preview deployments). The backend's `FRONTEND_URL` must match the browser origin exactly for CORS. Keep Gemini and Turso credentials in the backend project's settings only; never use `VITE_` for secrets or commit credentials to the repository.
+The current deployments were made with the Vercel CLI; the projects are not connected to Git for automatic deployments. Connect both projects to the same Git repository in Vercel if you want deployments on every push. Set variables for Production (and Preview if you use preview deployments). The backend's `FRONTEND_URL` must match the browser origin exactly for CORS. Keep Gemini and Turso credentials in the backend project's settings only; never use `VITE_` for secrets or commit credentials to the repository.
 
 ## 🎯 Features
 
