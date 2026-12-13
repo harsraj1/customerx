@@ -7,7 +7,7 @@ import { withTransaction } from '../../utils/db.js';
 
 export const conversationsService = {
   async start(data) {
-    const scenario = scenariosRepository.findById(data.scenario_id);
+    const scenario = await scenariosRepository.findById(data.scenario_id);
     if (!scenario) {
       throw new AppError('NOT_FOUND', 'Scenario not found', { scenario_id: data.scenario_id }, 404);
     }
@@ -17,9 +17,9 @@ export const conversationsService = {
     // Generate opening message
     const openingMessage = await customerEngine.generateOpeningMessage(scenario, data.persona, data.difficulty);
 
-    return withTransaction(() => {
+    return withTransaction(async () => {
       // Create conversation
-      const conversation = conversationsRepository.create({
+      const conversation = await conversationsRepository.create({
         scenario_id: data.scenario_id,
         status: 'active',
         turn_count: 0,
@@ -29,15 +29,15 @@ export const conversationsService = {
 
       // Add customer opening message
       const updatedState = { ...initialState, conversation: { ...initialState.conversation, id: conversation.id } };
-      conversationsRepository.update(conversation.id, { state_json: updatedState });
-      conversationsRepository.addMessage(conversation.id, 'customer', openingMessage);
+      await conversationsRepository.update(conversation.id, { state_json: updatedState });
+      await conversationsRepository.addMessage(conversation.id, 'customer', openingMessage);
 
       return conversationsRepository.getWithMessages(conversation.id);
     });
   },
 
   async sendMessage(conversationId, agentMessage) {
-    const conversation = conversationsRepository.findById(conversationId);
+    const conversation = await conversationsRepository.findById(conversationId);
     if (!conversation) {
       throw new AppError('NOT_FOUND', 'Conversation not found', { id: conversationId }, 404);
     }
@@ -56,15 +56,12 @@ export const conversationsService = {
       throw new AppError('TURN_LIMIT', `Maximum turns (${env.MAX_TURNS}) reached`, { turnCount: state.conversation.turnCount }, 400);
     }
 
-    const scenario = scenariosRepository.findById(conversation.scenario_id);
+    const scenario = await scenariosRepository.findById(conversation.scenario_id);
     if (!scenario) {
       throw new AppError('NOT_FOUND', 'Scenario not found', {}, 500);
     }
 
-    const history = conversationsRepository.getMessages(conversationId);
-
-    // Add agent message
-    conversationsRepository.addMessage(conversationId, 'agent', agentMessage);
+    const history = await conversationsRepository.getMessages(conversationId);
 
     // Generate customer response
     const { message: customerMessage, stateUpdates } = await customerEngine.generateResponse(
@@ -85,8 +82,9 @@ export const conversationsService = {
       newState.conversation.status = endReasons.includes('objective_achieved') ? 'completed' : 'ended';
     }
 
-    return withTransaction(() => {
-      conversationsRepository.update(conversationId, {
+    return withTransaction(async () => {
+      await conversationsRepository.addMessage(conversationId, 'agent', agentMessage);
+      await conversationsRepository.update(conversationId, {
         turn_count: newState.conversation.turnCount,
         state_json: newState,
         objective_achieved: newState.objective.completed ? 1 : 0,
@@ -94,19 +92,19 @@ export const conversationsService = {
         ended_at: newState.conversation.status !== 'active' ? new Date().toISOString() : null
       });
 
-      conversationsRepository.addMessage(conversationId, 'customer', customerMessage);
+      await conversationsRepository.addMessage(conversationId, 'customer', customerMessage);
 
       return conversationsRepository.getWithMessages(conversationId);
     });
   },
 
   async end(conversationId) {
-    const conversation = conversationsRepository.findById(conversationId);
+    const conversation = await conversationsRepository.findById(conversationId);
     if (!conversation) {
       throw new AppError('NOT_FOUND', 'Conversation not found', { id: conversationId }, 404);
     }
 
-    const updated = conversationsRepository.update(conversationId, {
+    await conversationsRepository.update(conversationId, {
       status: 'ended',
       ended_at: new Date().toISOString()
     });
@@ -115,7 +113,7 @@ export const conversationsService = {
   },
 
   async getById(id) {
-    const conversation = conversationsRepository.getWithMessages(id);
+    const conversation = await conversationsRepository.getWithMessages(id);
     if (!conversation) {
       throw new AppError('NOT_FOUND', 'Conversation not found', { id }, 404);
     }

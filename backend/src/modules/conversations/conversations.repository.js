@@ -82,9 +82,10 @@ export const conversationsRepository = {
   },
 
   async create(data) {
-    const result = await executeSql(`
+    const rows = await executeSql(`
       INSERT INTO conversations (scenario_id, status, turn_count, state_json, objective_achieved)
       VALUES (?, ?, ?, ?, ?)
+      RETURNING id
     `, [
       data.scenario_id,
       data.status || 'active',
@@ -92,7 +93,15 @@ export const conversationsRepository = {
       safeJsonStringify(data.state_json),
       data.objective_achieved ? 1 : 0
     ]);
-    return this.findById(result.lastInsertRowid || result.insertId || 0);
+    const row = rows[0];
+    if (!row) {
+      throw new Error('Failed to create conversation');
+    }
+    const conversation = await this.findById(row.id);
+    if (!conversation) {
+      throw new Error('Failed to retrieve created conversation');
+    }
+    return conversation;
   },
 
   async update(id, data) {
@@ -135,12 +144,15 @@ export const conversationsRepository = {
   },
 
   async addMessage(conversationId, sender, content) {
-    const result = await executeSql(
-      'INSERT INTO messages (conversation_id, sender, content) VALUES (?, ?, ?)',
+    const rows = await executeSql(
+      'INSERT INTO messages (conversation_id, sender, content) VALUES (?, ?, ?) RETURNING *',
       [conversationId, sender, content]
     );
-    const rows = await executeSql('SELECT * FROM messages WHERE id = ?', [result.lastInsertRowid || result.insertId || 0]);
-    return rows[0];
+    const message = rows[0];
+    if (!message) {
+      throw new Error('Failed to create conversation message');
+    }
+    return message;
   },
 
   async getWithMessages(id) {
