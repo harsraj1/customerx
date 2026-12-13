@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import 'dotenv/config';
-import { initDatabase, turso } from './config/database.js';  // Import new DB
+import { initDatabase } from './config/database.js';
 
 import { registerRoutes } from './routes/index.js';
 import { requestLogger } from './middleware/requestLogger.js';
@@ -18,8 +18,7 @@ app.use(cors({
 app.use(express.json());
 app.use(requestLogger);
 
-// Initialize database on startup
-initDatabase().catch(console.error);
+await initDatabase();
 
 registerRoutes(app);
 
