@@ -8,6 +8,9 @@ const envSchema = z.object({
   FRONTEND_URL: z.string().url().default('http://localhost:5173'),
   MAX_TURNS: z.coerce.number().default(20),
   GEMINI_TIMEOUT_MS: z.coerce.number().default(30000),
+  // Turso (optional for local development with fallback)
+  LIBSQL_CONNECTION_URL: z.string().url().optional(),
+  LIBSQL_AUTH_TOKEN: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

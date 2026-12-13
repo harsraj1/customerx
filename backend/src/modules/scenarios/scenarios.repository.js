@@ -1,17 +1,18 @@
-import { db } from '../../config/database.js';
-import { safeJsonParse, safeJsonStringify, parseJsonField, withTransaction } from '../../utils/db.js';
+import { executeSql, parseJsonField } from '../../config/database.js';
+import { safeJsonStringify } from '../../utils/json.js';
 
 export const scenariosRepository = {
-  findAll() {
-    const rows = db.prepare('SELECT * FROM scenarios ORDER BY created_at DESC').all();
+  async findAll() {
+    const rows = await executeSql('SELECT * FROM scenarios ORDER BY created_at DESC');
     return rows.map(row => ({
       ...row,
       scenario_data: parseJsonField(row, 'scenario_data')
     }));
   },
 
-  findById(id) {
-    const row = db.prepare('SELECT * FROM scenarios WHERE id = ?').get(id);
+  async findById(id) {
+    const rows = await executeSql('SELECT * FROM scenarios WHERE id = ?', [id]);
+    const row = rows[0];
     if (!row) return null;
     return {
       ...row,
@@ -19,12 +20,11 @@ export const scenariosRepository = {
     };
   },
 
-  create(data) {
-    const stmt = db.prepare(`
+  async create(data) {
+    const result = await executeSql(`
       INSERT INTO scenarios (name, company, product, complaint, scenario_data, persona, difficulty, objective, acceptance_criteria, test_policy)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-    const result = stmt.run(
+    `, [
       data.name,
       data.company,
       data.product,
@@ -35,11 +35,11 @@ export const scenariosRepository = {
       data.objective,
       data.acceptance_criteria || null,
       data.test_policy || null
-    );
-    return this.findById(result.lastInsertRowid);
+    ]);
+    return this.findById(result.lastInsertRowid || result.insertId || 0);
   },
 
-  update(id, data) {
+  async update(id, data) {
     const fields = [];
     const values = [];
 
@@ -59,16 +59,19 @@ export const scenariosRepository = {
     if (fields.length === 0) return this.findById(id);
 
     values.push(id);
-    db.prepare(`UPDATE scenarios SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+    await executeSql(
+      `UPDATE scenarios SET ${fields.join(', ')} WHERE id = ?`,
+      values
+    );
     return this.findById(id);
   },
 
-  delete(id) {
-    const result = db.prepare('DELETE FROM scenarios WHERE id = ?').run(id);
-    return result.changes > 0;
+  async delete(id) {
+    const result = await executeSql('DELETE FROM scenarios WHERE id = ?', [id]);
+    return (result.changes > 0);
   },
 
-  getPredefined() {
+  async getPredefined() {
     return this.findAll();
   }
 };

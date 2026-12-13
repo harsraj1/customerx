@@ -1,14 +1,14 @@
 import { conversationsRepository } from '../conversations/conversations.repository.js';
 import { scenariosRepository } from '../scenarios/scenarios.repository.js';
 import { evaluationService } from '../evaluation/evaluation.service.js';
-import { db } from '../../config/database.js';
+import { executeSql, parseJsonField } from '../../config/database.js';
 
 export const reportsService = {
   async getReport(conversationId) {
-    const conversation = conversationsRepository.getWithMessages(conversationId);
+    const conversation = await conversationsRepository.getWithMessages(conversationId);
     if (!conversation) return null;
 
-    const scenario = scenariosRepository.findById(conversation.scenario_id);
+    const scenario = await scenariosRepository.findById(conversation.scenario_id);
     const evaluation = await evaluationService.getByConversationId(conversationId);
 
     return {
@@ -52,7 +52,7 @@ export const reportsService = {
              e.overall_score, e.objective_achieved as eval_objective_achieved
       FROM conversations c
       LEFT JOIN scenarios s ON c.scenario_id = s.id
-      INNER JOIN evaluations e ON c.id = e.conversation_id
+      LEFT JOIN evaluations e ON c.id = e.conversation_id
     `;
     const conditions = [];
     const params = [];
@@ -73,15 +73,16 @@ export const reportsService = {
     query += ' ORDER BY c.created_at DESC LIMIT ? OFFSET ?';
     params.push(limit, offset);
 
-    const rows = db.prepare(query).all(...params);
+    const rows = await executeSql(query, params);
 
     const totalQuery = `
       SELECT COUNT(*) as count
       FROM conversations c
-      INNER JOIN evaluations e ON c.id = e.conversation_id
+      LEFT JOIN evaluations e ON c.id = e.conversation_id
       ${conditions.length > 0 ? 'WHERE ' + conditions.join(' AND ') : ''}
     `;
-    const total = db.prepare(totalQuery).get(...params.slice(0, -2)).count;
+    const countResult = await executeSql(totalQuery, params.slice(0, -2));
+    const total = countResult ? countResult[0].count : 0;
 
     return {
       reports: rows.map(row => ({

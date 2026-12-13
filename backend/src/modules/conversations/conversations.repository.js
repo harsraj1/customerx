@@ -1,8 +1,8 @@
-import { db } from '../../config/database.js';
-import { safeJsonParse, safeJsonStringify, parseJsonField, withTransaction } from '../../utils/db.js';
+import { executeSql, parseJsonField } from '../../config/database.js';
+import { safeJsonStringify } from '../../utils/json.js';
 
 export const conversationsRepository = {
-  findAll(filters = {}) {
+  async findAll(filters = {}) {
     let query = `
       SELECT c.*, s.name as scenario_name, s.company, s.persona, s.difficulty,
              e.overall_score, e.objective_achieved as eval_objective_achieved
@@ -37,14 +37,14 @@ export const conversationsRepository = {
       params.push(filters.offset);
     }
 
-    const rows = db.prepare(query).all(...params);
+    const rows = await executeSql(query, params);
     return rows.map(row => ({
       ...row,
       state_json: parseJsonField(row, 'state_json')
     }));
   },
 
-  countAll(filters = {}) {
+  async countAll(filters = {}) {
     const conditions = [];
     const params = [];
 
@@ -58,20 +58,22 @@ export const conversationsRepository = {
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    return db.prepare(`SELECT COUNT(*) as count FROM conversations ${whereClause}`).get(...params).count;
+    const countResult = await executeSql(`SELECT COUNT(*) as count FROM conversations ${whereClause}`, params);
+    return countResult[0].count;
   },
 
-  countByStatus() {
+  async countByStatus() {
     const counts = { active: 0, completed: 0, ended: 0 };
-    const rows = db.prepare('SELECT status, COUNT(*) as count FROM conversations GROUP BY status').all();
+    const rows = await executeSql('SELECT status, COUNT(*) as count FROM conversations GROUP BY status');
     for (const row of rows) {
       counts[row.status] = row.count;
     }
     return counts;
   },
 
-  findById(id) {
-    const row = db.prepare('SELECT * FROM conversations WHERE id = ?').get(id);
+  async findById(id) {
+    const rows = await executeSql('SELECT * FROM conversations WHERE id = ?', [id]);
+    const row = rows[0];
     if (!row) return null;
     return {
       ...row,
@@ -79,22 +81,21 @@ export const conversationsRepository = {
     };
   },
 
-  create(data) {
-    const stmt = db.prepare(`
+  async create(data) {
+    const result = await executeSql(`
       INSERT INTO conversations (scenario_id, status, turn_count, state_json, objective_achieved)
       VALUES (?, ?, ?, ?, ?)
-    `);
-    const result = stmt.run(
+    `, [
       data.scenario_id,
       data.status || 'active',
       data.turn_count || 0,
       safeJsonStringify(data.state_json),
       data.objective_achieved ? 1 : 0
-    );
-    return this.findById(result.lastInsertRowid);
+    ]);
+    return this.findById(result.lastInsertRowid || result.insertId || 0);
   },
 
-  update(id, data) {
+  async update(id, data) {
     const fields = [];
     const values = [];
 
@@ -116,33 +117,36 @@ export const conversationsRepository = {
     if (fields.length === 0) return this.findById(id);
 
     values.push(id);
-    db.prepare(`UPDATE conversations SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+    await executeSql(
+      `UPDATE conversations SET ${fields.join(', ')} WHERE id = ?`,
+      values
+    );
     return this.findById(id);
   },
 
-  delete(id) {
-    const result = db.prepare('DELETE FROM conversations WHERE id = ?').run(id);
-    return result.changes > 0;
+  async delete(id) {
+    const result = await executeSql('DELETE FROM conversations WHERE id = ?', [id]);
+    return (result.changes > 0);
   },
 
-  getMessages(conversationId) {
-    const rows = db.prepare('SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at ASC').all(conversationId);
+  async getMessages(conversationId) {
+    const rows = await executeSql('SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at ASC', [conversationId]);
     return rows;
   },
 
-  addMessage(conversationId, sender, content) {
-    const stmt = db.prepare(`
-      INSERT INTO messages (conversation_id, sender, content)
-      VALUES (?, ?, ?)
-    `);
-    const result = stmt.run(conversationId, sender, content);
-    return db.prepare('SELECT * FROM messages WHERE id = ?').get(result.lastInsertRowid);
+  async addMessage(conversationId, sender, content) {
+    const result = await executeSql(
+      'INSERT INTO messages (conversation_id, sender, content) VALUES (?, ?, ?)',
+      [conversationId, sender, content]
+    );
+    const rows = await executeSql('SELECT * FROM messages WHERE id = ?', [result.lastInsertRowid || result.insertId || 0]);
+    return rows[0];
   },
 
-  getWithMessages(id) {
-    const conversation = this.findById(id);
+  async getWithMessages(id) {
+    const conversation = await this.findById(id);
     if (!conversation) return null;
-    conversation.messages = this.getMessages(id);
+    conversation.messages = await this.getMessages(id);
     return conversation;
   }
 };
