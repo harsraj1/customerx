@@ -127,13 +127,16 @@ export const conversationsService = {
     const page = filters.page || 1;
     const offset = (page - 1) * limit;
 
-    const conversations = conversationsRepository.findAll({ ...filters, limit, offset });
-    const total = conversationsRepository.countAll(filters);
+    const [conversations, total, stats] = await Promise.all([
+      conversationsRepository.findAll({ ...filters, limit, offset }),
+      conversationsRepository.countAll(filters),
+      conversationsRepository.countByStatus()
+    ]);
 
     return {
       conversations,
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
-      stats: conversationsRepository.countByStatus()
+      stats
     };
   }
 };
